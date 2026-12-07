@@ -6,36 +6,50 @@
   <title>Renovaciones AP en Grupo · Evaluador de rentabilidad</title>
   <meta name="theme-color" content="#0a2878">
   <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
   <link rel="icon" type="image/png" href="../favicon-32.png">
   <style>
-    :root{--navy:#0a2878;--navy2:#13389e;--teal:#2cc4b8;--bg:#f2f5f9;--card:#fff;--txt:#1b2537;--mut:#5d6b82;--line:#dde3ec;
-      --ok:#0f8a5f;--okbg:#e5f6ef;--warn:#b26a00;--warnbg:#fff4e0;--bad:#c0392b;--badbg:#fdecea}
+    :root{--navy:#0a2878;--teal:#2cc4b8;--bg:#f2f5f9;--card:#fff;--txt:#1b2537;--mut:#5d6b82;--line:#dde3ec;
+      --ok:#0f8a5f;--okbg:#e5f6ef;--warn:#b26a00;--warnbg:#fff4e0;--bad:#c0392b;--badbg:#fdecea;--info:#1d5fc4;--infobg:#e8f0fd}
     *{box-sizing:border-box}
     body{margin:0;background:var(--bg);font:15px/1.45 "Segoe UI",Arial,sans-serif;color:var(--txt)}
-    header{background:var(--navy);color:#fff;padding:18px 24px}
-    header h1{margin:0;font-size:20px}
-    header p{margin:4px 0 0;color:#cfe0f1;font-size:13px}
-    main{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
-    .grid{display:grid;gap:16px}
-    .g3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+    header{background:var(--navy);color:#fff;padding:14px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+    header h1{margin:0;font-size:19px}
+    header p{margin:2px 0 0;color:#cfe0f1;font-size:12.5px;max-width:720px}
+    nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+    nav button{background:transparent;color:#cfe0f1;border:1px solid #3c5aa8;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer}
+    nav button.on{background:var(--teal);color:#06302d;border-color:var(--teal);font-weight:700}
+    .usuario{font-size:12.5px;color:#cfe0f1;display:flex;gap:8px;align-items:center}
+    .usuario a{color:#fff;cursor:pointer;text-decoration:underline}
+    main{max-width:1200px;margin:0 auto;padding:18px 16px 60px}
+    .grid{display:grid;gap:14px}
+    .g3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
     .g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+    .g2{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+    @media(max-width:860px){.g2{grid-template-columns:1fr}}
     .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
     .card h2{margin:0 0 10px;font-size:15px;color:var(--navy);display:flex;align-items:center;gap:8px}
-    .paso{background:var(--teal);color:#06302d;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
-    .drop{display:block;overflow-wrap:anywhere;border:2px dashed #b9c6d8;border-radius:10px;padding:18px;text-align:center;cursor:pointer;color:var(--mut);transition:.15s}
+    .paso{background:var(--teal);color:#06302d;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none}
+    .drop{display:block;overflow-wrap:anywhere;border:2px dashed #b9c6d8;border-radius:10px;padding:16px;text-align:center;cursor:pointer;color:var(--mut);transition:.15s}
     .drop:hover,.drop.over{border-color:var(--teal);background:#f0fbfa}
     .drop.ok{border-style:solid;border-color:var(--ok);background:var(--okbg);color:var(--ok)}
     .drop input{display:none}
     .drop b{display:block;color:var(--txt);margin-bottom:2px}
     .mini{font-size:12.5px;color:var(--mut)}
+    .opc{font-size:11px;font-weight:600;color:var(--mut);background:#eef2f7;border-radius:999px;padding:1px 8px}
     label.f{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;border-bottom:1px dotted var(--line);font-size:13.5px}
     label.f span small{display:block;color:var(--mut);font-size:11.5px}
-    input[type=number],input[type=date],select{width:120px;padding:6px 8px;border:1px solid #c4cfdd;border-radius:7px;font:inherit;text-align:right}
+    input[type=number],input[type=date],input[type=text],input[type=password],select{width:120px;padding:6px 8px;border:1px solid #c4cfdd;border-radius:7px;font:inherit;text-align:right;background:#fff}
     select{text-align:left;width:auto}
+    textarea{width:100%;min-height:64px;padding:8px;border:1px solid #c4cfdd;border-radius:8px;font:inherit;resize:vertical}
     .btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
     .btn.sec{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+    .btn.ok{background:var(--ok)} .btn.bad{background:var(--bad)}
     .avisos{margin:12px 0 0;padding:0;list-style:none}
     .avisos li{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 12px;margin-top:6px;font-size:13.5px}
+    .msg{border-radius:8px;padding:9px 12px;font-size:13.5px;margin-top:10px}
+    .msg.ok{background:var(--okbg);color:var(--ok)} .msg.err{background:var(--badbg);color:var(--bad)} .msg.inf{background:var(--infobg);color:var(--info)}
     #resultado{margin-top:18px}
     .veredicto{border-radius:14px;padding:20px 22px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
     .veredicto.rentable{background:var(--okbg);border:1px solid #9fd8c2}
@@ -43,14 +57,14 @@
     .veredicto.inviable{background:var(--warnbg);border:1px solid #f0cf94}
     .veredicto h2{margin:0;font-size:24px}
     .rentable h2{color:var(--ok)} .incrementar h2{color:var(--bad)} .inviable h2{color:var(--warn)}
-    .veredicto p{margin:6px 0 0;max-width:640px}
-    .big{font-size:42px;font-weight:800;line-height:1}
+    .veredicto p{margin:6px 0 0;max-width:680px}
+    .big{font-size:42px;font-weight:800;line-height:1;text-align:right}
     .big small{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-top:4px}
     .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
-    .kpi .v{font-size:22px;font-weight:700;color:var(--navy)}
+    .kpi .v{font-size:21px;font-weight:700;color:var(--navy)}
     .kpi .l{font-size:12.5px;color:var(--mut)}
     .kpi .s{font-size:12px;margin-top:3px}
-    .bar{height:8px;background:#e7ecf3;border-radius:6px;margin-top:8px;position:relative;overflow:visible}
+    .bar{height:8px;background:#e7ecf3;border-radius:6px;margin-top:8px;position:relative}
     .bar i{display:block;height:100%;border-radius:6px}
     .bar em{position:absolute;top:-4px;width:2px;height:16px;background:var(--txt)}
     table{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -62,109 +76,189 @@
     tr.sel td{background:#fff4e0;font-weight:700}
     td.puc{color:var(--mut);width:46px}
     .neg{color:var(--bad)} .pos{color:var(--ok)}
+    .tabla-scroll{overflow-x:auto}
     .tabs{display:flex;gap:6px;margin:18px 0 10px;flex-wrap:wrap}
     .tabs button{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:inherit;cursor:pointer;color:var(--mut)}
     .tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
     .hide{display:none!important}
     .ficha{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 18px;font-size:13.5px}
     .ficha div span{color:var(--mut)}
-    .acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
     details summary{cursor:pointer;color:var(--navy);font-weight:600}
     .nota{font-size:12.5px;color:var(--mut);margin-top:10px}
+    .chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+    .e-Borrador{background:#eef2f7;color:#41506a} .e-En{background:var(--infobg);color:var(--info)}
+    .e-Observada{background:var(--warnbg);color:var(--warn)} .e-Aprobada{background:var(--okbg);color:var(--ok)}
+    .r-Rentable{background:var(--okbg);color:var(--ok)} .r-Incrementar{background:var(--badbg);color:var(--bad)} .r-Inviable{background:var(--warnbg);color:var(--warn)}
+    .barra-ev{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+    .bitacora{list-style:none;margin:10px 0 0;padding:0;font-size:13px}
+    .bitacora li{border-left:3px solid var(--teal);padding:4px 10px;margin-bottom:6px;background:#f8fafc}
+    .bitacora li span{color:var(--mut)}
+    .contadores{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .contadores button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;font:inherit;text-align:left}
+    .contadores button b{display:block;font-size:20px;color:var(--navy)}
+    .contadores button.on{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+    #tablaHist tbody tr{cursor:pointer} #tablaHist tbody tr:hover td{background:#f5f9ff}
+    .modal{position:fixed;inset:0;background:rgba(10,20,50,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+    .modal .card{width:100%;max-width:360px}
+    .modal input{width:100%;text-align:left;margin:4px 0 10px}
     .print-only{display:none}
     @media print{
       @page{size:A4;margin:12mm}
       body{background:#fff;font-size:11.5px}
-      header,.no-print,.tabs{display:none!important}
+      header,.no-print,.tabs,#vHistorial,.modal{display:none!important}
       .print-only{display:block}
       main{padding:0;max-width:none}
       .panel{display:block!important;break-inside:avoid;margin-top:10px}
       .card,.kpi{border-color:#ccc}
-      .veredicto{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .veredicto,.chip{-webkit-print-color-adjust:exact;print-color-adjust:exact}
       .big{font-size:30px}
     }
   </style>
 </head>
 <body>
 <header>
-  <h1>Evaluador de renovaciones · Accidentes Personales en Grupo</h1>
-  <p>Cargá el kardex (estado de cuenta) y el reporte de siniestralidad: el sistema arma la planilla de evaluación y te dice si la cuenta es rentable o cuánto incrementar la prima. Los archivos se procesan en este equipo y no se envían a ningún servidor.</p>
+  <div>
+    <h1>Evaluador de renovaciones · Accidentes Personales en Grupo</h1>
+    <p>Póliza + kardex + siniestralidad → planilla de evaluación, rentabilidad e incremento de prima. Los archivos se leen en este equipo; no se suben a ningún servidor.</p>
+  </div>
+  <nav>
+    <button type="button" id="navEvaluar" class="on">Evaluar</button>
+    <button type="button" id="navHistorial">Historial</button>
+    <span class="usuario" id="usuarioBox"></span>
+  </nav>
 </header>
 <main>
+<!-- ================= EVALUAR ================= -->
+<div id="vEvaluar">
+  <div class="barra-ev no-print" id="barraEv">
+    <span id="barraTxt">Nueva evaluación</span>
+    <span><button class="btn sec" type="button" id="btnNueva">Empezar una nueva</button></span>
+  </div>
+
   <div class="grid g3 no-print">
     <section class="card">
-      <h2><span class="paso">1</span> Kardex / estado de cuenta (PDF)</h2>
+      <h2><span class="paso">1</span> Póliza (PDF) <span class="opc">recomendado</span></h2>
+      <label class="drop" id="dropPoliza"><input type="file" id="fPoliza" accept="application/pdf,.pdf">
+        <b>Elegí o arrastrá el PDF</b><span id="tPoliza">Condiciones particulares + listado de asegurados</span></label>
+      <div id="resPoliza" class="mini" style="margin-top:8px"></div>
+    </section>
+    <section class="card">
+      <h2><span class="paso">2</span> Kardex / estado de cuenta (PDF)</h2>
       <label class="drop" id="dropKardex"><input type="file" id="fKardex" accept="application/pdf,.pdf">
         <b>Elegí o arrastrá el PDF</b><span id="tKardex">Estado de cuentas de la póliza</span></label>
       <div id="resKardex" class="mini" style="margin-top:8px"></div>
     </section>
     <section class="card">
-      <h2><span class="paso">2</span> Siniestralidad comercial (TXT)</h2>
+      <h2><span class="paso">3</span> Siniestralidad comercial (TXT)</h2>
       <label class="drop" id="dropSin"><input type="file" id="fSin" accept=".txt,.tsv,.csv,text/plain">
         <b>Elegí o arrastrá el TXT</b><span id="tSin">Reporte de siniestralidad comercial</span></label>
       <div id="resSin" class="mini" style="margin-top:8px"></div>
     </section>
+  </div>
+
+  <div class="grid g3 no-print" style="margin-top:14px">
     <section class="card">
-      <h2><span class="paso">3</span> Datos de la evaluación</h2>
-      <label class="f"><span>Producción (prima de la vigencia)<small>Cuotas + anexos del kardex</small></span><input type="number" id="produccion" step="0.01" min="0"></label>
+      <h2><span class="paso">4</span> Datos de la evaluación</h2>
+      <label class="f"><span>Producción (prima de la vigencia)<small id="fuenteProd">Cuotas + anexos del kardex</small></span><input type="number" id="produccion" step="0.01" min="0"></label>
       <label class="f"><span>Siniestros pagados</span><input type="number" id="pagados" step="0.01" min="0"></label>
       <label class="f"><span>Reclamados por liquidar</span><input type="number" id="porLiquidar" step="0.01" min="0"></label>
+      <label class="f"><span>Asegurados activos<small>Del listado de la póliza</small></span><input type="number" id="asegurados" step="1" min="0"></label>
+    </section>
+    <section class="card">
+      <h2>Vigencia y proyección</h2>
       <label class="f"><span>Inicio de vigencia</span><input type="date" id="desde"></label>
       <label class="f"><span>Fin de vigencia</span><input type="date" id="hasta"></label>
       <label class="f"><span>Fecha de corte<small>Fecha del reporte de siniestralidad</small></span><input type="date" id="corte"></label>
       <label class="f"><span>Proyectar siniestros a la vigencia completa<small>Anualiza según meses transcurridos</small></span><input type="checkbox" id="proyectar" checked></label>
     </section>
+    <details class="card" id="detParam">
+      <summary>Parámetros de la planilla (hoja de costos)</summary>
+      <label class="f"><span>Aporte APS y recargos %<small>APS 2% + recargo 2%</small></span><input type="number" id="aps" step="0.1"></label>
+      <label class="f"><span>Impuestos %<small>IVA 13% + IT 3%</small></span><input type="number" id="impuestos" step="0.1"></label>
+      <label class="f"><span>Cesión a reaseguro %</span><input type="number" id="reaseguro" step="0.1"></label>
+      <label class="f"><span>Reembolso de siniestros (monto)</span><input type="number" id="reembolso" step="0.01"></label>
+      <label class="f"><span>Comisión intermediario %</span><input type="number" id="comision" step="0.1"></label>
+      <label class="f"><span>Gastos de enfermería</span><select id="enfModo"><option value="pct">% de prima neta</option><option value="monto">Monto fijo</option></select></label>
+      <label class="f" id="rowEnfPct"><span>Enfermería %</span><input type="number" id="enfermeria" step="0.1"></label>
+      <label class="f hide" id="rowEnfMonto"><span>Enfermería monto<small>Costo de 10 meses de clases</small></span><input type="number" id="enfMonto" step="0.01"></label>
+      <label class="f"><span>Gasto administrativo %</span><input type="number" id="gastoAdm" step="0.1"></label>
+      <label class="f"><span>Utilidad %</span><input type="number" id="utilidad" step="0.1"></label>
+      <label class="f"><span>Margen adicional exigido %<small>Sobre prima neta, aparte de la utilidad</small></span><input type="number" id="margenObjetivo" step="0.1"></label>
+      <label class="f"><span>Redondear incremento a (puntos %)</span><input type="number" id="redondeo" step="0.5" min="0.1"></label>
+      <label class="f"><span>Redondear tarifa por asegurado a</span><input type="number" id="redondeoTarifa" step="0.5" min="0.01"></label>
+      <div class="acciones"><button class="btn sec" type="button" id="btnReset">Volver a los valores de la hoja</button></div>
+    </details>
   </div>
-
-  <details class="card no-print" style="margin-top:16px" id="detParam">
-    <summary>Parámetros de la planilla (valores de la hoja de costos)</summary>
-    <div class="grid g3" style="margin-top:10px">
-      <div>
-        <label class="f"><span>Aporte APS y recargos %<small>APS 2% + recargo 2%</small></span><input type="number" id="aps" step="0.1"></label>
-        <label class="f"><span>Impuestos %<small>IVA 13% + IT 3%</small></span><input type="number" id="impuestos" step="0.1"></label>
-        <label class="f"><span>Cesión a reaseguro %</span><input type="number" id="reaseguro" step="0.1"></label>
-        <label class="f"><span>Reembolso de siniestros (monto)</span><input type="number" id="reembolso" step="0.01"></label>
-      </div>
-      <div>
-        <label class="f"><span>Comisión intermediario %</span><input type="number" id="comision" step="0.1"></label>
-        <label class="f"><span>Gastos de enfermería</span><select id="enfModo"><option value="pct">% de prima neta</option><option value="monto">Monto fijo</option></select></label>
-        <label class="f" id="rowEnfPct"><span>Enfermería %</span><input type="number" id="enfermeria" step="0.1"></label>
-        <label class="f hide" id="rowEnfMonto"><span>Enfermería monto<small>Costo de 10 meses de clases</small></span><input type="number" id="enfMonto" step="0.01"></label>
-      </div>
-      <div>
-        <label class="f"><span>Gasto administrativo %</span><input type="number" id="gastoAdm" step="0.1"></label>
-        <label class="f"><span>Utilidad %</span><input type="number" id="utilidad" step="0.1"></label>
-        <label class="f"><span>Margen adicional exigido %<small>Sobre prima neta, aparte de la utilidad</small></span><input type="number" id="margenObjetivo" step="0.1"></label>
-        <label class="f"><span>Redondear incremento a (puntos %)</span><input type="number" id="redondeo" step="0.5" min="0.1"></label>
-      </div>
-    </div>
-    <div class="acciones"><button class="btn sec" type="button" id="btnReset">Volver a los valores de la hoja</button></div>
-  </details>
 
   <ul class="avisos no-print" id="avisos"></ul>
 
   <div id="resultado" class="hide">
-    <div class="print-only"><h2 style="margin:0;color:#0a2878">Evaluación de renovación · Accidentes Personales en Grupo</h2></div>
-    <div class="card" style="margin-bottom:14px"><div class="ficha" id="ficha"></div></div>
+    <div class="print-only"><h2 style="margin:0;color:#0a2878">Evaluación de renovación · Accidentes Personales en Grupo <span id="printId"></span></h2></div>
+    <div class="card" style="margin:14px 0"><div class="ficha" id="ficha"></div></div>
     <div class="veredicto" id="veredicto"></div>
     <div class="grid g4" style="margin-top:14px" id="kpis"></div>
     <div class="acciones no-print">
       <button class="btn" type="button" onclick="window.print()">Imprimir / guardar PDF</button>
-      <button class="btn sec" type="button" id="btnCsv">Descargar planilla Excel</button>
+      <button class="btn sec" type="button" id="btnExcel">Descargar planilla Excel</button>
     </div>
     <div class="tabs">
       <button type="button" data-t="pPlanilla" class="on">Planilla de evaluación</button>
+      <button type="button" data-t="pPropuesta">Propuesta por asegurado</button>
       <button type="button" data-t="pSens">Escenarios de prima</button>
       <button type="button" data-t="pSin">Siniestros</button>
       <button type="button" data-t="pKar">Kardex</button>
     </div>
     <section class="card panel" id="pPlanilla"></section>
+    <section class="card panel hide" id="pPropuesta"></section>
     <section class="card panel hide" id="pSens"></section>
     <section class="card panel hide" id="pSin"></section>
     <section class="card panel hide" id="pKar"></section>
+
+    <section class="card" style="margin-top:14px" id="trabajo">
+      <h2>Trabajo de la evaluación <span id="chipEstado"></span></h2>
+      <div class="mini" id="trabajoInfo"></div>
+      <div class="no-print">
+        <textarea id="comentario" placeholder="Comentario u observación (condiciones negociadas, sustento del incremento, pedido de corrección…)"></textarea>
+        <div class="acciones" id="botonesTrabajo"></div>
+        <div id="msgTrabajo"></div>
+      </div>
+      <ul class="bitacora" id="bitacora"></ul>
+    </section>
+
     <p class="nota">Criterio: la cuenta es rentable si el <b>margen</b> (resultado técnico neto menos gastos de administración y utilidad) es ≥ 0. El incremento es el necesario para que la prima neta cubra siniestros, costos de producción, reaseguro, gastos y utilidad. Si la vigencia no terminó, los siniestros se proyectan a 12 meses en proporción al tiempo transcurrido.</p>
   </div>
+</div>
+
+<!-- ================= HISTORIAL ================= -->
+<div id="vHistorial" class="hide">
+  <div id="modoHist"></div>
+  <div class="contadores" id="contadores"></div>
+  <div class="card">
+    <div class="acciones" style="margin:0 0 10px">
+      <input type="text" id="buscar" placeholder="Buscar cliente, póliza, ID o responsable" style="width:320px;text-align:left">
+      <select id="filtroResultado"><option value="">Todos los resultados</option><option>Rentable</option><option>Incrementar</option><option>Inviable</option></select>
+      <button class="btn sec" type="button" id="btnRefrescar">Actualizar</button>
+    </div>
+    <div class="tabla-scroll"><table id="tablaHist"><thead><tr>
+      <th>ID</th><th>Actualizada</th><th>Cliente</th><th>Póliza</th><th class="n">Aseg.</th><th class="n">Prima</th><th class="n">Sin. com.</th>
+      <th>Resultado</th><th class="n">Incremento</th><th>Estado</th><th>Responsable</th><th>Revisor</th></tr></thead><tbody></tbody></table></div>
+    <div id="msgHist"></div>
+  </div>
+</div>
 </main>
+
+<div class="modal hide" id="modalLogin">
+  <form class="card" id="formLogin" autocomplete="on">
+    <h2>Ingresar al historial del equipo</h2>
+    <label class="mini" for="lUsuario">Usuario</label>
+    <input type="text" id="lUsuario" autocomplete="username" required>
+    <label class="mini" for="lPin">PIN</label>
+    <input type="password" id="lPin" inputmode="numeric" autocomplete="current-password" required>
+    <div class="acciones" style="margin-top:4px"><button class="btn" type="submit" id="btnLogin">Ingresar</button><button class="btn sec" type="button" id="btnCancelarLogin">Cancelar</button></div>
+    <div id="msgLogin"></div>
+  </form>
+</div>
 <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -16,7 +16,8 @@ export const PARAMETROS_BASE = {
   reembolso: 0,      // Reembolso de siniestros (reaseguro)
   margenObjetivo: 0, // Margen adicional exigido (% sobre prima neta)
   proyectar: true,   // Anualizar la siniestralidad según meses transcurridos
-  redondeo: 1        // Redondeo del incremento sugerido (puntos %)
+  redondeo: 1,       // Redondeo del incremento sugerido (puntos %)
+  redondeoTarifa: 1  // Redondeo de la tarifa por asegurado (moneda)
 };
 
 // ---------- utilidades ----------
@@ -237,4 +238,141 @@ export function evaluar(d, p) {
   return { P, aps, imp, PN, cesion, PNR, com, enf, CP, PNC, factor, pag, liq, S, RTB, RTN, gau, M, ind,
     primaMinima, incremento, sugerido, estado, sinMaxAdmisible, sensibilidad,
     primaSugerida: sugerido !== null ? P * (1 + sugerido) : null };
+}
+
+// ---------- póliza (condiciones particulares + listado de asegurados) ----------
+const esMontoTxt = s => /^-?[\d.,]+$/.test(s || '') && /\d[.,]\d{2}$/.test(s || '');
+const fechaLarga = t => {
+  const m = String(t).match(/(\d{1,2})\s+de\s+(\w+)\s+de\s+(\d{4})/i);
+  if (!m) return null;
+  const mi = MESES.indexOf(m[2].toLowerCase());
+  return mi >= 0 ? new Date(+m[3], mi, +m[1]) : null;
+};
+export const normNombre = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z ]/g, ' ').split(/\s+/).filter(Boolean).sort().join(' ');
+
+export function leerPoliza(lineas) {
+  const p = { numero: '', contratante: '', nit: '', actividad: '', moneda: '', asegInicial: 0, primaInicial: 0, desde: null, hasta: null,
+    grupos: {}, asegurados: [], totalCapital: 0, totalPrima: 0, avisos: [] };
+  let seccion = '', grupoCob = '', grupoLista = '', trasFila = false;
+  const g = n => (p.grupos[n] = p.grupos[n] || { nombre: n, coberturas: [], asegurados: 0, prima: 0, capital: 0, tarifas: {} });
+  for (let i = 0; i < lineas.length; i++) {
+    const c = lineas[i].split(' | ').map(x => x.trim());
+    const t = c.join(' ');
+    if (!p.numero) { const m = t.match(/POL-[A-Z0-9-]+/); if (m) p.numero = m[0]; }
+    if (/^I\.\s*CONTRATANTE/i.test(t)) seccion = 'contratante';
+    else if (/^II\.\s*ASEGURADOS/i.test(t)) seccion = 'asegurados';
+    else if (/^IV\.\s*COBERTURAS/i.test(t)) { seccion = 'coberturas'; continue; }
+    else if (/^V\.\s*PRIMA/i.test(t)) seccion = 'prima';
+    else if (/^VI+\.\s/i.test(t) && seccion !== 'listado') seccion = '';
+    else if (/^LISTADO DE ASEGURADOS/i.test(t)) { seccion = 'listado'; continue; }
+    const val = c.length > 1 ? c.slice(1).join(' ') : '';
+    if (seccion === 'contratante') {
+      if (/^NIT:?$/i.test(c[0])) p.nit = val;
+      if (/^NOMBRE:?$/i.test(c[0])) p.contratante = val;
+      if (/^ACTIVIDAD:?$/i.test(c[0])) p.actividad = val;
+    }
+    if (/^CANTIDAD:?$/i.test(c[0])) p.asegInicial = parseInt(val) || 0;
+    if (/^PRIMA TOTAL:?$/i.test(c[0])) { p.primaInicial = num(val.replace(/[A-Z$]/gi, '')); p.moneda = p.moneda || (val.match(/^[A-Z$]+/i) || [''])[0]; }
+    if (/^Desde el/i.test(t)) p.desde = fechaLarga(t) || p.desde;
+    if (/^Hasta el/i.test(t)) p.hasta = fechaLarga(t) || p.hasta;
+    if (seccion === 'coberturas') {
+      if (/CAPITAL ASEGURADO/i.test(t)) { grupoCob = c[0].replace(/CAPITAL ASEGURADO/i, '').trim() || 'GENERAL'; g(grupoCob); continue; }
+      if (esMontoTxt(c[c.length - 1]) && c.length >= 2) {
+        if (!grupoCob) { grupoCob = 'GENERAL'; g(grupoCob); }
+        const nombre = c[0];
+        const sigla = (nombre.match(/\(([A-Z]{2,6})\)/) || [])[1] || (/GASTOS MEDICOS/i.test(nombre) ? 'GM' : '');
+        g(grupoCob).coberturas.push({ nombre, sigla, moneda: c.length > 2 ? c[1] : '', capital: num(c[c.length - 1]) });
+        if (!p.moneda && c.length > 2) p.moneda = c[1];
+      }
+    }
+    if (seccion === 'listado') {
+      const mg = t.match(/^Grupo:\s*(.+)$/i);
+      if (mg) { grupoLista = mg[1].trim(); g(grupoLista); continue; }
+      if (/^Total$/i.test(c[0])) {
+        const v = c.slice(1).filter(esMontoTxt).map(num);
+        if (v.length >= 2) { p.totalCapital += v[0]; p.totalPrima += v[1]; }
+        continue;
+      }
+      if (/^\d+$/.test(c[0]) && c.length >= 7 && esMontoTxt(c[3]) && esMontoTxt(c[4]) && fecha(c[5])) {
+        p.asegurados.push({ nro: +c[0], nombre: c[1], doc: c[2], capital: num(c[3]), prima: num(c[4]), inicio: c[5], fin: c[6],
+          cobertura: c.slice(7).join(' '), grupo: grupoLista || 'GENERAL' });
+        trasFila = true;
+        continue;
+      }
+      const ult = p.asegurados[p.asegurados.length - 1];
+      const seguida = trasFila; trasFila = false;
+      // Solo la línea que sigue a una fila puede completar el nombre o la cobertura de ese asegurado.
+      if (seguida && ult && c[0] && !/^(Nro|Documento|PÓLIZA|POLIZA|POL-|Santa Cruz|La Paz|Cochabamba|NACIONAL|FIRMAS|_{3,})/i.test(c[0]) && !/^Grupo:/i.test(c[0])) {
+        const esCob = x => /^[A-Z]{2,5}\s+[\d,]+\.\d{2}/.test(x);
+        if (esCob(c[0])) ult.cobertura += ' ' + c.join(' ');
+        else if (/^[A-ZÑÁÉÍÓÚÜ ]+$/.test(c[0]) && c[0] !== p.contratante && c.length <= 2) { ult.nombre += ' ' + c[0]; if (c[1]) ult.cobertura += ' ' + c[1]; }
+      }
+    }
+  }
+  for (const a of p.asegurados) {
+    const gr = g(a.grupo);
+    gr.asegurados++; gr.prima += a.prima; gr.capital += a.capital;
+    gr.tarifas[a.prima] = (gr.tarifas[a.prima] || 0) + 1;
+  }
+  for (const gr of Object.values(p.grupos)) {
+    const t = Object.entries(gr.tarifas).sort((a, b) => b[1] - a[1])[0];
+    gr.tarifa = t ? +t[0] : 0;
+    gr.prima = r2(gr.prima);
+    if (!gr.asegurados && !gr.coberturas.length) delete p.grupos[gr.nombre];
+  }
+  p.nAsegurados = p.asegurados.length;
+  const sumP = r2(p.asegurados.reduce((s, a) => s + a.prima, 0));
+  if (!p.totalPrima) p.totalPrima = sumP;
+  if (!p.totalCapital) p.totalCapital = r2(p.asegurados.reduce((s, a) => s + a.capital, 0));
+  if (p.asegurados.length && Math.abs(sumP - p.totalPrima) > 0.01) p.avisos.push(`La suma de primas del listado (${sumP}) no coincide con el total de la póliza (${p.totalPrima}).`);
+  if (!p.numero) p.avisos.push('No se encontró el número de póliza en el PDF de la póliza.');
+  if (!p.asegurados.length) p.avisos.push('No se encontró el listado de asegurados en la póliza.');
+  return p;
+}
+
+// Propuesta de renovación por grupo y control de siniestros contra los capitales de la póliza.
+// Siniestros por asegurado y cobertura contra el capital contratado (no depende de los parámetros).
+export function consumoSiniestros(pol, sin) {
+  const consumo = [];
+  if (!pol || !sin || !sin.filas) return consumo;
+  const idx = new Map((pol.asegurados || []).map(a => [normNombre(a.nombre), a]));
+  const m = new Map();
+  for (const f of sin.filas) {
+    const k = normNombre(f.asegurado) + '|' + f.cobertura;
+    const x = m.get(k) || { asegurado: f.asegurado, cobertura: f.cobertura, monto: 0, siniestros: new Set() };
+    x.monto += f.pagado + f.porLiquidar; x.siniestros.add(f.siniestro); m.set(k, x);
+  }
+  for (const x of m.values()) {
+    const a = idx.get(normNombre(x.asegurado));
+    const gr = a ? pol.grupos[a.grupo] : Object.values(pol.grupos)[0];
+    const cob = gr && gr.coberturas.find(c => c.nombre.toUpperCase() === String(x.cobertura).toUpperCase()
+      || (c.sigla === 'GM' && /GASTOS MEDICOS/i.test(x.cobertura)) || (c.sigla && new RegExp('\\(' + c.sigla + '\\)').test(x.cobertura)));
+    consumo.push({ asegurado: x.asegurado, enPoliza: !!a, grupo: a?.grupo || '', cobertura: x.cobertura, siniestros: x.siniestros.size,
+      monto: r2(x.monto), capital: cob ? cob.capital : 0, uso: cob && cob.capital ? x.monto / cob.capital : null });
+  }
+  return consumo.sort((a, b) => b.monto - a.monto);
+}
+
+export function analizarPoliza(pol, sin, e, redondeoTarifa = 1) {
+  if (!pol || !pol.nAsegurados) return null;
+  const inc = e.estado === 'incrementar' ? e.sugerido : 0;
+  const paso = redondeoTarifa > 0 ? redondeoTarifa : 0.01;
+  const grupos = Object.values(pol.grupos).filter(gr => gr.asegurados).map(gr => {
+    const nueva = inc > 0 ? Math.ceil(gr.tarifa * (1 + inc) / paso - 1e-9) * paso : gr.tarifa;
+    return { ...gr, tarifaNueva: r2(nueva), primaNueva: r2(nueva * gr.asegurados),
+      tasa: gr.capital ? gr.prima / gr.capital * 1000 : 0, gm: (gr.coberturas.find(c => c.sigla === 'GM') || {}).capital || 0 };
+  });
+  const primaNueva = r2(grupos.reduce((s, gr) => s + gr.primaNueva, 0));
+  const primaActual = r2(grupos.reduce((s, gr) => s + gr.prima, 0));
+  const n = pol.nAsegurados;
+  const consumo = pol.consumo || consumoSiniestros(pol, sin);
+  const nSin = sin && sin.siniestros ? sin.siniestros.length : 0;
+  return {
+    grupos, primaActual, primaNueva, incEfectivo: primaActual ? primaNueva / primaActual - 1 : 0, n,
+    frecuencia: n ? nSin / n * (e.factor || 1) : 0,
+    costoPorAsegurado: n ? e.S / n : 0,
+    primaPorAsegurado: n ? e.P / n : 0,
+    riesgoAdmisiblePorAsegurado: n ? e.PN * e.sinMaxAdmisible / n : 0,
+    consumo, noEncontrados: consumo.filter(c => !c.enPoliza).map(c => c.asegurado)
+  };
 }
